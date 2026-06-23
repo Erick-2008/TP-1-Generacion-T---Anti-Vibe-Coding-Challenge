@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holocrón de Datos Galácticos - Star Wars</title>
+    <style>
+        /* --- VARIABLES Y CONFIGURACIÓN GENERAL --- */
+        :root {
+            --sw-yellow: #ffe81f;
+            --sw-dark: #0a0a0a;
+            --sw-card-bg: #141414;
+            --sw-text: #f5f5f5;
+            --sw-muted: #a0a0a0;
+            --sw-blue: #2ff5ff;
+        }
+
+        body {
+            background-color: var(--sw-dark);
+            color: var(--sw-text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            /* Fondo de estrellas sutil */
+            background-image: radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+            background-size: 300px 300px;
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 3px solid var(--sw-yellow);
+            box-shadow: 0 5px 25px rgba(255, 232, 31, 0.15);
+        }
+
+        h1 {
+            color: var(--sw-yellow);
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--sw-muted);
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        /* --- CONTROLES (Filtros y Buscador) --- */
+        .controls-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--sw-text);
+            border: 2px solid var(--sw-text);
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn:hover, .btn.active {
+            background: var(--sw-yellow);
+            color: var(--sw-dark);
+            border-color: var(--sw-yellow);
+            box-shadow: 0 0 10px rgba(255, 232, 31, 0.5);
+        }
+
+        .search-box {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 11px 15px;
+            background: var(--sw-card-bg);
+            border: 2px solid #333;
+            color: var(--sw-text);
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--sw-blue);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-content {
+            max-width: 1100px;
+            margin: 0 auto 50px auto;
+            padding: 0 20px;
+            min-height: 400px;
+        }
+
+        /* Rejilla de Tarjetas */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Estilo de Tarjeta */
+        .card {
+            background: var(--sw-card-bg);
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--sw-yellow);
+        }
+
+        .card h3 {
+            color: var(--sw-yellow);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .card p {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            color: #dddddd;
+        }
+
+        .card strong {
+            color: var(--sw-muted);
+        }
+
+        /* --- ESTADOS (Carga, Error, Vacío) --- */
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 50px auto;
+        }
+
+        /* Animación de giro estilo 'Sable Láser' */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #333;
+            border-top: 5px solid var(--sw-yellow);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            display: none;
+            background: rgba(255, 47, 47, 0.1);
+            border: 2px solid #ff2f2f;
+            color: #ff8888;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            margin: 40px auto;
+            max-width: 600px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--sw-muted);
+            font-size: 1.2rem;
+            margin-top: 50px;
+            width: 100%;
+            grid-column: 1 / -1;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .controls-container { flex-direction: column; align-items: stretch; }
+            .filter-buttons { justify-content: center; }
+            .search-box { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Holocrón de Datos</h1>
+        <p class="subtitle">Accediendo a los archivos de la Base de Datos Galáctica...</p>
+    </header>
+
+    <section class="controls-container">
+        <div class="filter-buttons">
+            <button class="btn active" onclick="changeCategory('people')">Personajes</button>
+            <button class="btn" onclick="changeCategory('planets')">Planetas</button>
+            <button class="btn" onclick="changeCategory('starships')">Naves</button>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar en esta sección..." oninput="filterData()">
+        </div>
+    </section>
+
+    <main class="main-content">
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+            <p>Sintonizando frecuencias de la Holored...</p>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div id="dataGrid" class="grid"></div>
+    </main>
+
+    <script>
+        // Endpoint espejo de SWAPI (más rápido y estable)
+        const BASE_URL = 'https://swapi.py4e.com/api/';
+        
+        // Estado de la aplicación
+        let currentCategory = 'people';
+        let allData = []; // Guarda los elementos traídos de la API
+
+        // Elementos del DOM
+        const dataGrid = document.getElementById('dataGrid');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('errorMessage');
+        const searchInput = document.getElementById('searchInput');
+
+        /**
+         * Inicializa la app cargando la categoría por defecto
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchData(currentCategory);
+        });
+
+        /**
+         * Cambia la categoría actual al hacer clic en los botones
+         */
+        function changeCategory(category) {
+            if (currentCategory === category) return;
+            
+            currentCategory = category;
+            searchInput.value = ''; // Limpiar buscador
+            
+            // Actualizar estado visual de los botones
+            document.querySelectorAll('.filter-buttons .btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.getAttribute('onclick').includes(category)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            fetchData(category);
+        }
+
+        /**
+         * Consulta los datos a la API pública
+         */
+        async function fetchData(category) {
+            // Mostrar loader y ocultar grilla/errores previos
+            loader.style.display = 'block';
+            dataGrid.style.display = 'none';
+            errorMessage.style.display = 'none';
+            dataGrid.innerHTML = '';
+
+            try {
+                const response = await fetch(`${BASE_URL}${category}/`);
+                
+                if (!response.ok) {
+                    throw new Error(`Error de conexión cósmica: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                allData = data.results; // Guardamos los resultados
+                
+                renderCards(allData); // Renderizamos las tarjetas
+            } catch (error) {
+                showError(`Hubo una perturbación en la Fuerza: No se pudieron cargar los datos. (${error.message})`);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        /**
+         * Renderiza las tarjetas dinámicamente según la categoría
+         */
+        function renderCards(items) {
+            dataGrid.innerHTML = '';
+            
+            if (items.length === 0) {
+                dataGrid.innerHTML = `<div class="no-results">No se encontraron registros en este cuadrante estelar.</div>`;
+                dataGrid.style.display = 'block';
+                return;
+            }
+
+            dataGrid.style.display = 'grid';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                // Estructura HTML interna condicional según el tipo de datos
+                let cardContent = `<h3>${item.name}</h3>`;
+                
+                if (currentCategory === 'people') {
+                    cardContent += `
+                        <p><strong>Año Nacimiento:</strong> ${item.birth_year}</p>
+                        <p><strong>Género:</strong> ${translateGender(item.gender)}</p>
+                        <p><strong>Estatura:</strong> ${item.height} cm</p>
+                        <p><strong>Color Ojos:</strong> ${item.eye_color}</p>
+                    `;
+                } else if (currentCategory === 'planets') {
+                    cardContent += `
+                        <p><strong>Clima:</strong> ${item.climate}</p>
+                        <p><strong>Terreno:</strong> ${item.terrain}</p>
+                        <p><strong>Población:</strong> ${formatPopulation(item.population)}</p>
+                        <p><strong>Gravedad:</strong> ${item.gravity}</p>
+                    `;
+                } else if (currentCategory === 'starships') {
+                    cardContent += `
+                        <p><strong>Modelo:</strong> ${item.model}</p>
+                        <p><strong>Fabricante:</strong> ${item.manufacturer}</p>
+                        <p><strong>Costo:</strong> ${item.cost_in_credits} créditos</p>
+                        <p><strong>Tripulación:</strong> ${item.crew}</p>
+                    `;
+                }
+
+                card.innerHTML = cardContent;
+                dataGrid.appendChild(card);
+            });
+        }
+
+        /**
+         * Filtra localmente los datos en base a lo que escribe el usuario
+         */
+        function filterData() {
+            const query = searchInput.value.toLowerCase().trim();
+            const filtered = allData.filter(item => item.name.toLowerCase().includes(query));
+            renderCards(filtered);
+        }
+
+        /**
+         * Muestra el panel de error con un mensaje descriptivo
+         */
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        /* --- FUNCIONES AUXILIARES DE TRADUCCIÓN / FORMATO --- */
+        function translateGender(gender) {
+            const translations = { 'male': 'Masculino', 'female': 'Femenino', 'n/a': 'N/A', 'none': 'Ninguno' };
+            return translations[gender.toLowerCase()] || gender;
+        }
+
+        function formatPopulation(pop) {
+            if (isNaN(pop)) return pop;
+            return Number(pop).toLocaleString();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GG Apparel - Tienda Gamer</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-bg: #1e1e24;
+            --primary: #00ff66;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+            border-bottom: 2px solid var(--card-bg);
+            padding-bottom: 20px;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* catálogo de productos */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            background-color: #2a2a32;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .product-card h3 {
+            margin: 10px 0 5px 0;
+            font-size: 1.1rem;
+        }
+
+        .price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #00cc52;
+        }
+
+        /* carrito */
+        .cart-container {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            align-self: start;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .cart-container h2 {
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .cart-item-qty {
+            color: var(--text-muted);
+            margin-right: 10px;
+        }
+
+        .btn-remove {
+            background: none;
+            color: #ff4444;
+            border: none;
+            width: auto;
+            padding: 0 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-remove:hover {
+            background: none;
+            color: #ff0000;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            border-top: 1px solid #333;
+            padding-top: 15px;
+        }
+
+        .btn-checkout {
+            background-color: #ffffff;
+            color: #000;
+        }
+        
+        .btn-checkout:hover {
+            background-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>GG <span>Apparel</span></h1>
+        <div>🛒 Carrito (<span id="cart-count">0</span>)</div>
+    </header>
+
+    <div class="container">
+        <!-- catálogo -->
+        <main class="products-grid" id="products-container">
+            <!-- los productos se cargan con JS -->
+        </main>
+
+        <!-- Sidebar del carrito -->
+        <aside class="cart-container">
+            <h2>Tu Inventario</h2>
+            <ul class="cart-items" id="cart-items">
+                <!-- items del carrito se cargan con JS -->
+            </ul>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <button class="btn-checkout" onclick="checkout()">Finalizar Compra</button>
+        </aside>
+    </div>
+
+    <script>
+        // base de datos simulada de remeras gamer
+        const productos = [
+            { id: 1, nombre: "Remera 'GG WP'", precio: 25000, emoji: "🎮" },
+            { id: 2, nombre: "Remera 'Loading...'", precio: 22000, emoji: "⏳" },
+            { id: 3, nombre: "Remera Cyberpunk Neon", precio: 28000, emoji: "🦾" },
+            { id: 4, nombre: "Remera Retro Arcade", precio: 24000, emoji: "👾" },
+            { id: 5, nombre: "Remera 'Don't Flame Me'", precio: 23000, emoji: "🔥" },
+            { id: 6, nombre: "Remera 'PC Master Race'", precio: 26000, emoji: "🖥️" }
+        ];
+
+        let carrito = [];
+
+        // renderizar productos en la tienda
+        const productsContainer = document.getElementById('products-container');
+        
+        function renderProductos() {
+            productsContainer.innerHTML = productos.map(prod => `
+                <div class="product-card">
+                    <div class="product-img">${prod.emoji}</div>
+                    <h3>${prod.nombre}</h3>
+                    <div class="price">$${prod.precio.toLocaleString('es-AR')}</div>
+                    <button onclick="agregarAlCarrito(${prod.id})">Agregar al carro</button>
+                </div>
+            `).join('');
+        }
+
+        // agregar producto al carrito
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            const existe = carrito.find(item => item.id === id);
+
+            if (existe) {
+                existe.cantidad++;
+            } else {
+                carrito.push({ ...producto, cantidad: 1 });
+            }
+
+            actualizarCarrito();
+        }
+
+        // eliminar producto o restar cantidad
+        function eliminarDelCarrito(id) {
+            const existe = carrito.find(item => item.id === id);
+            
+            if (existe.cantidad > 1) {
+                existe.cantidad--;
+            } else {
+                carrito = carrito.filter(item => item.id !== id);
+            }
+            
+            actualizarCarrito();
+        }
+
+        // actualizar la interfaz del carrito
+        function actualizarCarrito() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            const cartCount = document.getElementById('cart-count');
+
+            // limpiar carrito html
+            cartItems.innerHTML = '';
+
+            let total = 0;
+            let cantidadTotal = 0;
+
+            carrito.forEach(item => {
+                total += item.precio * item.cantidad;
+                cantidadTotal += item.cantidad;
+
+                const li = document.createElement('li');
+                li.classList.add('cart-item');
+                li.innerHTML = `
+                    <div class="cart-item-info">
+                        <span class="cart-item-qty">${item.cantidad}x</span>
+                        <span>${item.nombre}</span>
+                    </div>
+                    <div>
+                        <span>$${(item.precio * item.cantidad).toLocaleString('es-AR')}</span>
+                        <button class="btn-remove" onclick="eliminarDelCarrito(${item.id})">❌</button>
+                    </div>
+                `;
+                cartItems.appendChild(li);
+            });
+
+            // si está vacío el carrito
+            if (carrito.length === 0) {
+                cartItems.innerHTML = '<li style="color: var(--text-muted); text-align: center; padding: 20px 0;">El carrito está vacío.</li>';
+            }
+
+            // actualizar números
+            cartTotal.innerText = `$${total.toLocaleString('es-AR')}`;
+            cartCount.innerText = cantidadTotal;
+        }
+
+        // Simular compra
+        function checkout() {
+            if (carrito.length === 0) {
+                alert("¡Tu carrito está vacío! Agrega algunas remeras primero.");
+                return;
+            }
+            alert("¡Compra realizada con éxito! GG WP 🚀");
+            carrito = [];
+            actualizarCarrito();
+        }
+
+        // inicializar la tienda
+        renderProductos();
+        actualizarCarrito();
+    </script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GG Apparel Pro - Tienda Gamer</title>
+    <style>
+        :root {
+            --bg-color: #0f0f12;
+            --card-bg: #17171e;
+            --primary: #00ff66;
+            --primary-hover: #00cc52;
+            --danger: #ff4444;
+            --danger-hover: #e03333;
+            --text-color: #ffffff;
+            --text-muted: #94a3b8;
+            --border-color: #262631;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 30px auto;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        .cart-status-top {
+            background-color: var(--card-bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 992px) {
+            .container {
+                grid-template-columns: 2.5fr 1.2fr;
+            }
+        }
+
+        /* Catálogo de Productos */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .product-img {
+            height: 160px;
+            background-color: #22222e;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        .product-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+        }
+
+        .price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Botones generales */
+        .btn {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #000;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Panel Lateral del Carrito */
+        .cart-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            align-self: start;
+        }
+
+        .cart-panel h2 {
+            margin: 0 0 20px 0;
+            font-size: 1.4rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .cart-items {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Item del carrito */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .cart-item-price {
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+
+        /* Controles de cantidad */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            background-color: #22222e;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            padding: 2px;
+        }
+
+        .qty-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            color: var(--primary);
+        }
+
+        .qty-input {
+            width: 35px;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Remover flechas nativas del input number */
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding: 6px;
+        }
+
+        .btn-delete:hover {
+            color: var(--danger);
+        }
+
+        /* Resumen de compra */
+        .cart-summary {
+            margin-top: 15px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .summary-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .btn-checkout {
+            background-color: #ffffff;
+            color: #000;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-checkout:hover {
+            background-color: var(--primary);
+        }
+
+        .empty-cart-msg {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 30px 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>GG <span>Apparel Pro</span></h1>
+        <div class="cart-status-top">🛒 Total Items: <span id="cart-count-badge">0</span></div>
+    </header>
+
+    <div class="container">
+        <main class="products-grid" id="catalog-container">
+            </main>
+
+        <aside class="cart-panel">
+            <h2>Inventario Actual</h2>
+            <ul class="cart-items" id="cart-list">
+                </ul>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">$0</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total:</span>
+                    <span id="cart-total">$0</span>
+                </div>
+                <button class="btn btn-checkout" onclick="procesarCompra()">Confirmar Compra</button>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Listado de productos fijo
+        const PRODUCTOS = [
+            { id: 1, nombre: "Remera 'GG WP' Classic", precio: 25000, emoji: "🎮" },
+            { id: 2, nombre: "Remera 'Loading...' Neo", precio: 22000, emoji: "⏳" },
+            { id: 3, nombre: "Remera Cyberpunk 2077", precio: 28000, emoji: "🦾" },
+            { id: 4, nombre: "Remera Retro Space Invaders", precio: 24000, emoji: "👾" },
+            { id: 5, nombre: "Remera Anti-Flame 404", precio: 23000, emoji: "🔥" },
+            { id: 6, nombre: "Remera PC Master Race Gold", precio: 26000, emoji: "🖥️" }
+        ];
+
+        // Inicializar carrito desde LocalStorage o vacío
+        let carrito = JSON.parse(localStorage.getItem('gg_cart')) || [];
+
+        // Referencias del DOM
+        const catalogContainer = document.getElementById('catalog-container');
+        const cartList = document.getElementById('cart-list');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartTotal = document.getElementById('cart-total');
+        const cartCountBadge = document.getElementById('cart-count-badge');
+
+        // 1. Renderizar catálogo de productos
+        function renderCatalogo() {
+            catalogContainer.innerHTML = PRODUCTOS.map(prod => `
+                <div class="product-card">
+                    <div class="product-img">${prod.emoji}</div>
+                    <h3>${prod.nombre}</h3>
+                    <div class="price">$${prod.precio.toLocaleString('es-AR')}</div>
+                    <button class="btn btn-primary" onclick="agregarProducto(${prod.id})">
+                        Agregar al carro
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 2. Agregar producto al carrito (Validación de existencia)
+        function agregarProducto(id) {
+            const producto = PRODUCTOS.find(p => p.id === id);
+            const itemEnCarrito = carrito.find(item => item.id === id);
+
+            if (itemEnCarrito) {
+                itemEnCarrito.cantidad++;
+            } else {
+                carrito.push({ ...producto, cantidad: 1 });
+            }
+
+            actualizarInterfaz();
+        }
+
+        // 3. Modificar cantidad por botones (+ / -) con validación
+        function cambiarCantidad(id, cambio) {
+            const item = carrito.find(item => item.id === id);
+            if (!item) return;
+
+            item.cantidad += cambio;
+
+            // Validación: Si baja de 1, se remueve automáticamente
+            if (item.cantidad <= 0) {
+                eliminarProducto(id);
+                return;
+            }
+
+            actualizarInterfaz();
+        }
+
+        // 4. Validación del input manual (Evita caracteres raros, vacíos o negativos)
+        function validarInputManual(id, valor) {
+            const item = carrito.find(item => item.id === id);
+            if (!item) return;
+
+            let nuevaCantidad = parseInt(valor);
+
+            // Si no es un número válido o es menor a 1, forzarlo a 1 o remover si se limpia
+            if (isNaN(nuevaCantidad) || nuevaCantidad < 1) {
+                nuevaCantidad = 1;
+            }
+
+            item.cantidad = nuevaCantidad;
+            actualizarInterfaz();
+        }
+
+        // 5. Eliminar producto directo del carrito
+        function eliminarProducto(id) {
+            carrito = carrito.filter(item => item.id !== id);
+            actualizarInterfaz();
+        }
+
+        // 6. Actualizar Interfaz, guardar en LocalStorage y calcular Totales
+        function actualizarInterfaz() {
+            // Guardar estado actual
+            localStorage.setItem('gg_cart', JSON.stringify(carrito));
+
+            // Limpiar la lista visual
+            cartList.innerHTML = '';
+
+            let totalAcumulado = 0;
+            let contadorItems = 0;
+
+            if (carrito.length === 0) {
+                cartList.innerHTML = `<li class="empty-cart-msg">El carrito está vacío. ¡Equipate!</li>`;
+            } else {
+                carrito.forEach(item => {
+                    const subtotalItem = item.precio * item.cantidad;
+                    totalAcumulado += subtotalItem;
+                    contadorItems += item.cantidad;
+
+                    const li = document.createElement('li');
+                    li.classList.add('cart-item');
+                    li.innerHTML = `
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.nombre}</div>
+                            <div class="cart-item-price">$${subtotalItem.toLocaleString('es-AR')}</div>
+                        </div>
+                        
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="cambiarCantidad(${item.id}, -1)">-</button>
+                            <input type="number" class="qty-input" value="${item.cantidad}" 
+                                onchange="validarInputManual(${item.id}, this.value)">
+                            <button class="qty-btn" onclick="cambiarCantidad(${item.id}, 1)">+</button>
+                        </div>
+
+                        <button class="btn btn-delete" onclick="eliminarProducto(${item.id})" title="Eliminar artículo">
+                            🗑️
+                        </button>
+                    `;
+                    cartList.appendChild(li);
+                });
+            }
+
+            // Actualizar datos del DOM en tiempo real
+            cartSubtotal.innerText = `$${totalAcumulado.toLocaleString('es-AR')}`;
+            cartTotal.innerText = `$${totalAcumulado.toLocaleString('es-AR')}`;
+            cartCountBadge.innerText = contadorItems;
+        }
+
+        // 7. Acción de Checkout con validación
+        function procesarCompra() {
+            if (carrito.length === 0) {
+                alert("❌ No hay artículos en el carrito para procesar.");
+                return;
+            }
+            
+            alert("🚀 ¡Pedido confirmado! Tu setup se está preparando. GG WP.");
+            carrito = [];
+            actualizarInterfaz();
+        }
+
+        // Inicializar la App al cargar la página
+        renderCatalogo();
+        actualizarInterfaz();
+    </script>
+</body>
+</html>

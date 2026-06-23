@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> may the force be with you </title>
+    <style>
+        /* Estilos Generales - Inspiración Galáctica */
+        body {
+            background-color: #0b0b0b;
+            color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                              radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+            background-size: 550px 550px;
+            background-position: 0 0, 40px 60px;
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #ffe81f; /* El clásico amarillo Star Wars */
+            box-shadow: 0 0 20px rgba(255, 232, 31, 0.2);
+        }
+
+        h1 {
+            color: #ffe81f;
+            font-size: 3rem;
+            letter-spacing: 5px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            color: #a0a0a0;
+            margin-top: 10px;
+        }
+
+        /* Contenedor Principal */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Secciones (Facciones) */
+        .factions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 8px;
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Lado Luminoso */
+        .jedi {
+            border: 1px solid #2ff5ff;
+            box-shadow: 0 0 10px rgba(47, 245, 255, 0.1);
+        }
+        .jedi:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(47, 245, 255, 0.4);
+        }
+        .jedi h2 { color: #2ff5ff; }
+
+        /* Lado Oscuro */
+        .sith {
+            border: 1px solid #ff2f2f;
+            box-shadow: 0 0 10px rgba(255, 47, 47, 0.1);
+        }
+        .sith:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(255, 47, 47, 0.4);
+        }
+        .sith h2 { color: #ff2f2f; }
+
+        /* Cita Famosa */
+        .quote-section {
+            background: rgba(255, 232, 31, 0.05);
+            border-left: 4px solid #ffe81f;
+            padding: 20px;
+            margin: 40px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        blockquote {
+            font-size: 1.2rem;
+            margin: 0;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #222;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>STAR WARS</h1>
+        <p class="subtitle">Una galaxia muy, muy lejana... en tu propio navegador.</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="quote-section">
+            <blockquote>
+                "La fuerza estará contigo... siempre." 
+                <br><small>— Obi-Wan Kenobi</small>
+            </blockquote>
+        </div>
+
+        <main class="factions">
+            <!-- Lado Luminoso -->
+            <section class="card jedi">
+                <h2>El Lado Luminoso</h2>
+                <p>Defensores de la paz, la justicia y el orden en la galaxia. Los Jedi canalizan la Fuerza a través de la calma, la compasión y el conocimiento.</p>
+                <ul>
+                    <li><strong>Filosofía:</strong> Paz, desapego, serenidad.</li>
+                    <li><strong>Arma:</strong> Sable de luz (Azul / Verde).</li>
+                    <li><strong>Figuras clave:</strong> Luke Skywalker, Yoda, Obi-Wan Kenobi.</li>
+                </ul>
+            </section>
+
+            <!-- Lado Oscuro -->
+            <section class="card sith">
+                <h2>El Lado Oscuro</h2>
+                <p>Impulsados por la pasión, el poder y la ambición. Los Sith y los usuarios del lado oscuro obtienen su fuerza de las emociones intensas como la ira y el miedo.</p>
+                <ul>
+                    <li><strong>Filosofía:</strong> Poder, pasión, control.</li>
+                    <li><strong>Arma:</strong> Sable de luz (Rojo carmesí).</li>
+                    <li><strong>Figuras clave:</strong> Darth Vader, Darth Sidious, Kylo Ren.</li>
+                </ul>
+            </section>
+        </main>
+
+    </div>
+
+    <footer>
+        <p>Que la Fuerza te acompañe. Hecho por un fan para fans.</p>
+    </footer>
+
+</body>
+</html>
